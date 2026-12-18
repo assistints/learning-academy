@@ -34,7 +34,7 @@ h2{font-size:clamp(26px,3.2vw,34px)}
 h3{font-size:23px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
 .hint{font-size:14px;color:var(--mute);margin:0}
-.top{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .top .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap;padding-block:8px}
 .logo{height:22px;width:auto;flex:none;display:block}
 .appname{display:flex;flex-direction:column;line-height:1.05;margin-right:auto}
@@ -538,7 +538,7 @@ function pageCode(){app.innerHTML=`<div class="learn"><div class="task" style="d
    save();R=null;activeMod=null;const t=S.plan?"path":"start";if(location.hash==="#"+t)render();else location.hash=t}
   catch(err){cm.textContent="Gerade gibt es keine Verbindung. Bitte versuch es gleich noch einmal.";cb.disabled=false}}}
 function pageStart(){const p=ob;const l=p.lvl;const st=[0,2,3].map(i=>`<i class="${i<=p.step?"on":""}"></i>`).join("");let inner="";
- if(p.step===0)inner=`<div class="owlrow">${OWL("wave",96)}<h1>Let's get ready!</h1></div><p>Hier lernst du die englischen Wörter, die du im Unterricht und im Internat brauchst. Der Kurs dauert höchstens 3 Stunden, am besten verteilt auf 1 bis 2 Wochen.</p>
+ if(p.step===0)inner=`<div class="owlrow">${OWL("wave",96)}<h1>Let's get ready!</h1></div><p>Hier lernst du die englischen Wörter, die du im Unterricht und im Internat brauchst.</p>
   <h2>In welche Stufe kommst du?</h2><div class="choices"><button type="button" class="choice" data-l="M" aria-pressed="${l==="M"}"><b>Middle School · Mittelstufe</b><span>Year 9–11 · 13 bis 16 Jahre</span></button><button type="button" class="choice" data-l="O" aria-pressed="${l==="O"}"><b>Upper School · Oberstufe</b><span>Year 12–13 · 16 bis 18 Jahre</span></button></div>`;
  if(p.step===1)inner=`<h2>In welchen Jahrgang kommst du?</h2><p class="hint">Freiwillig. Das hilft uns nur bei der Einordnung.</p><label for="yr" class="hint">Einstiegsjahrgang</label><select id="yr"><option value="">Weiß ich noch nicht</option>${YEARS[l].map(y=>`<option ${p.year===y?"selected":""}>${y}</option>`).join("")}</select>`;
  if(p.step===2){const s=p.subjects||[];inner=`<h2>Wähle 2 bis 3 Fächer</h2><p class="hint">Die Grundwörter für Unterricht, Prüfungsaufgaben und Internat sind automatisch in deinem Lernpfad.</p><div class="choices">${CHOOSE[l].map(k=>`<button type="button" class="choice" data-s="${k}" aria-pressed="${s.includes(k)}"><b>${SUBJ[k]}</b><span>${SUBJ_DE[k]}</span></button>`).join("")}</div><p class="hint" aria-live="polite">${s.length} gewählt</p>`}
