@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,7 +12,7 @@
    COLOUR T&S cream ground, bordeaux, warm peach, sage, butter, a quiet blue; same idea at night
    TYPE Cormorant Garamond for headings and terms, DM Sans for tasks and text
    LAYOUT top bar + tabs; home = continue card and path; learning view = one task at a time; stacks below 600px */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#F8F3EF,#191314);--panel:light-dark(#fff,#241b1c);--ink:light-dark(#2b1f1e,#f3ebe8);--mute:light-dark(#6c5d5a,#b8a7a3);
 --brd:light-dark(#84332F,#e39a92);--brd-d:light-dark(#5e211e,#f3bcb5);--on-brd:light-dark(#fff,#191314);
 --peach:light-dark(#F1C6B8,#5a3530);--peach-l:light-dark(#f9e5de,#3a2624);--sage:light-dark(#C9DCC0,#2e4430);--sage-d:light-dark(#3f6b45,#a8d4ad);
@@ -84,7 +84,7 @@ main.wrap{padding-block:26px 40px}
 .path li .t{font-weight:600}
 .path li small{display:block;color:var(--mute);font-size:13px}
 .path li .min{font-size:13px;color:var(--mute);white-space:nowrap}
-.pboxes{display:grid;gap:14px}.pbox h2{margin:0;font-size:20px}.path.mods li{align-items:center;padding:12px 0}.path.mods li::before{top:46px}
+.pboxes{display:grid;gap:14px}.stats4{grid-template-columns:repeat(4,1fr)}@media(max-width:640px){.stats4{grid-template-columns:repeat(2,1fr)}}header.top .wrap{justify-content:flex-start}.pbox h2{margin:0;font-size:20px}.path.mods li{align-items:center;padding:12px 0}.path.mods li::before{top:46px}
 .howto{margin:0;padding-left:22px;display:grid;gap:10px}.howto li b{display:block}.howto li span{color:var(--mute);font-size:15px}
 .ex{font-size:17px}
 .lbl{font-weight:600;color:var(--ink);font-style:normal}.dict{margin:0;font-size:17px;line-height:1.5}.dict i{font-style:italic}
@@ -194,15 +194,10 @@ footer .wrap{padding-block:16px;display:flex;flex-wrap:wrap;gap:8px 20px;justify
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <img class="logo" src="logo.png" alt="Töchter und Söhne">
-  <div class="appname"><b>Learning Academy</b><small>Learn the language. Feel more confident.</small></div>
   <nav class="tabs" id="nav" aria-label="Hauptnavigation"></nav>
 </div></header>
 <main class="wrap" id="app" tabindex="-1"><p class="hint">Lädt …</p></main>
-<footer><div class="wrap">
-  <span id="savenote">Erste Version: Dein Lernstand wird nur in diesem Browser auf diesem Gerät gespeichert.</span>
-  <span><a href="#admin">Für das T&amp;S-Team</a></span>
-</div></footer>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 /* EINSTELLUNG: Adresse des Cloudflare Workers eintragen, z. B. "https://ts-academy-api.deinname.workers.dev". Leer lassen = ohne Zugangscode. */
@@ -329,7 +324,11 @@ function figHTML(en,mode){const f=figFor(en);if(!f)return "";const d=document.cr
 
 /* ================= Audio ================= */
 const canSpeak="speechSynthesis" in window&&typeof SpeechSynthesisUtterance!=="undefined";
-function speak(t){if(!canSpeak)return false;try{const u=new SpeechSynthesisUtterance(String(t).replace(/…/g,""));u.lang="en-GB";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){return false}}
+let VOICE=null;function pickVoice(){try{const vs=speechSynthesis.getVoices();VOICE=vs.find(v=>v.lang==="en-GB")||vs.find(v=>/^en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
+if(canSpeak){pickVoice();try{speechSynthesis.addEventListener("voiceschanged",pickVoice)}catch(e){}}
+function speak(t){if(!canSpeak)return false;try{if(!VOICE)pickVoice();const u=new SpeechSynthesisUtterance(String(t).replace(/…/g,""));u.lang=VOICE?VOICE.lang:"en-GB";if(VOICE)u.voice=VOICE;u.rate=.9;
+ const go=()=>{try{speechSynthesis.resume()}catch(e){}speechSynthesis.speak(u)};
+ if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,120)}else go();return true}catch(e){return false}}
 const sayBtn=t=>canSpeak?`<button type="button" class="say" data-say="${esc(t)}" aria-label="Aussprache anhören">▶ Anhören</button>`:"";
 
 /* ================= Übungen bauen ================= */
@@ -524,7 +523,7 @@ function continueLearning(){const n=nextStep();if(!n){go("done");return}if(n.u)s
 function bindSay(){app.querySelectorAll("[data-say]").forEach(b=>b.onclick=e=>{e.preventDefault();speak(b.dataset.say)})}
 
 /* ================= Seiten ================= */
-function navHTML(){const on=S.profile&&S.plan;const items=on?[["path","Mein Lernpfad"],["review","Smart Review"],["glossary","Glossar"]]:[["start","Start"],["glossary","Glossar"]];
+function navHTML(){const on=S.profile&&S.plan;const items=on?[["path","Mein Lernpfad"],["glossary","Glossar"]]:[["start","Start"],["glossary","Glossar"]];
  const cur=(location.hash||"#").slice(1)||(on?"path":"start");$("nav").innerHTML=items.map(([k,l])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${l}</a>`).join("")}
 let ob={step:0};
 function pageCode(){app.innerHTML=`<div class="learn"><div class="task" style="display:grid;gap:12px">${OWL("wave",96)}<h1>Willkommen!</h1><p style="margin:0">Gib deinen Zugangscode ein. Du hast ihn von deiner Beraterin bekommen. Mit dem Code kannst du auch auf einem anderen Gerät weiterlernen.</p>
@@ -565,12 +564,12 @@ function pagePath(){const t=mins(S.time.total);const cw=courseWords();const conf
   return `<li class="${d?"done":""}"><span class="dot">${d?"✓":""}</span><span class="mrow">${OWL(owlKey(m),52,"mini")}<span><span class="t">${esc(m.title)}</span><small>${sub} · ${m.minutes} Min.</small></span></span><button type="button" class="btn small ${d?"sec":""}" data-mod="${m.key}">${lbl}</button></li>`};
  const box=(h,sub,keys)=>`<section class="card pbox"><h2>${h}</h2><p class="hint" style="margin:2px 0 6px">${sub}</p><ol class="path mods">${S.plan.filter(m=>keys.includes(m.key)).map(row).join("")}</ol></section>`;
  const rows=box("School Basics","Die Wörter für Unterricht, Aufgaben und Internat",BASICS)+box("My Subjects","Deine Fächer",SKEYS)+box("Test yourself","Zum Schluss testest du dich in deinen Fächern",["final"]);
- app.innerHTML=`<div class="grid2"><section aria-label="Mein Lernpfad"><div class="hero"><h1>${S.final?"You're ready to learn.":"Mein Lernpfad"}</h1><p class="hint">${esc(subjList())} · ${S.profile.lvl==="M"?"Middle School":"Upper School"}</p></div>
+ app.innerHTML=`<div><section aria-label="Mein Lernpfad"><div class="hero"><h1>${S.final?"You're ready to learn.":"Mein Lernpfad"}</h1><p class="hint">${esc(subjList())} · ${S.profile.lvl==="M"?"Middle School":"Upper School"}</p></div>
  <div class="pboxes">${rows}</div>
  ${over?`<p class="banner" style="margin-top:14px">Du hast fast 3 Stunden gelernt. Du kannst jetzt direkt zur <a href="#final">Final Challenge</a>.</p>`:""}</section>
- <aside><div class="stats" style="margin-top:0"><div class="stat"><b>${coursePct()} %</b><span>Kursfortschritt</span></div><div class="stat"><b>${t} Min.</b><span>gelernt</span></div><div class="stat"><b>${conf}</b><span>Begriffe sicher</span></div><div class="stat"><b>${rev}</b><span>zum Wiederholen</span></div></div>
+ <section aria-label="Dein Fortschritt" style="margin-top:22px"><div class="stats stats4" style="margin-top:0"><div class="stat"><b>${coursePct()} %</b><span>Kursfortschritt</span></div><div class="stat"><b>${t} Min.</b><span>gelernt</span></div><div class="stat"><b>${conf}</b><span>Begriffe sicher</span></div><div class="stat"><b>${rev}</b><span>zum Wiederholen</span></div></div>
  
- <div style="margin-top:16px">${API&&S.code?`<p class="hint" style="margin:0 0 10px">Dein Code: <b>${esc(S.code)}</b> · <a href="#" id="lo">Abmelden</a></p>`:""}<button class="btn sec small" id="rs" type="button">Kurs neu starten</button><div id="rsq" class="note" style="margin-top:10px" hidden><p style="margin:0 0 8px">Wirklich alles löschen und neu anfangen?</p><div class="row"><button class="btn small" id="rsy" type="button">Ja, neu starten</button><button class="btn sec small" id="rsn" type="button">Abbrechen</button></div></div></div></aside></div>`;
+ <div style="margin-top:16px">${API&&S.code?`<p class="hint" style="margin:0 0 10px">Dein Code: <b>${esc(S.code)}</b> · <a href="#" id="lo">Abmelden</a></p>`:""}<button class="btn sec small" id="rs" type="button">Kurs neu starten</button><div id="rsq" class="note" style="margin-top:10px" hidden><p style="margin:0 0 8px">Wirklich alles löschen und neu anfangen?</p><div class="row"><button class="btn small" id="rsy" type="button">Ja, neu starten</button><button class="btn sec small" id="rsn" type="button">Abbrechen</button></div></div></div></section></div>`;
  if($("lo"))$("lo").onclick=async e=>{e.preventDefault();await pushNow();S=freshState();try{localStorage.removeItem(KEY)}catch(x){}R=null;activeMod=null;ob={step:0};if(location.hash==="#start")render();else location.hash="start"};
  const rs=$("rs");rs.onclick=()=>{$("rsq").hidden=false;rs.hidden=true;$("rsy").focus()};$("rsn").onclick=()=>{$("rsq").hidden=true;rs.hidden=false};
  $("rsy").onclick=()=>{S=Object.assign(freshState(),{code:S.code});save();ob={step:0};R=null;activeMod=null;go("start")};
